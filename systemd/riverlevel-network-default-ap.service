@@ -1,0 +1,12 @@
+[Unit]
+Description=RiverLevel default Wi-Fi mode: AP
+After=NetworkManager.service
+Wants=NetworkManager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/riverlevel_nm_mode.sh ap
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

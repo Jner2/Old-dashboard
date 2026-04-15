@@ -1,0 +1,11 @@
+Flask>=2.2
+Flask-Login>=0.6
+Werkzeug>=2.2
+numpy>=1.23
+Pillow>=9.0
+opencv-python>=4.8
+# Use ONE of the following for TFLite on Raspberry Pi:
+# tflite-runtime==2.14.0
+# ai-edge-litert
+
+pyserial>=3.5

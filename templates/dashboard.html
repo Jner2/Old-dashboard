@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang='en'>
+<head>
+  <meta charset='utf-8' />
+  <meta name='viewport' content='width=device-width,initial-scale=1' />
+  <title>Dashboard • RiverLevel</title>
+  <link rel='stylesheet' href='/static/style.css?v={{ range(100000,999999)|random }}' />
+  <style>
+    :root { --bg:#f0f4f8; --panel:#ffffff; --line:#e2e8f0; --line2:#cbd5e1; --text:#1e293b; --muted:#64748b; --primary:#2563eb; --primary2:#1d4ed8; --danger:#dc2626; --dangerBg:#fef2f2; --dangerBorder:#fecaca; --ok:#16a34a; --okBg:#f0fdf4; --okBorder:#bbf7d0; --warn:#d97706; --warnBg:#fffbeb; --warnBorder:#fde68a; --card-shadow:0 1px 3px rgba(0,0,0,.04), 0 4px 24px rgba(0,0,0,.06); }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Segoe UI',system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); }
+    a { color:var(--primary); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+
+    .topbar { display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; padding:14px 24px; background:#fff; border-bottom:1px solid var(--line); box-shadow:0 1px 4px rgba(0,0,0,.03); position:sticky; top:0; z-index:50; }
+    .brand { display:inline-flex; align-items:center; gap:8px; font-weight:800; font-size:16px; color:var(--primary); letter-spacing:.01em; }
+    .brand-icon { width:28px; height:28px; background:linear-gradient(135deg,#2563eb,#3b82f6); border-radius:8px; display:inline-flex; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(37,99,235,.2); }
+    .brand-icon svg { width:16px; height:16px; fill:none; stroke:#fff; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .nav { display:flex; flex-wrap:wrap; gap:6px; }
+    .nav a { padding:7px 14px; border-radius:8px; font-size:13px; font-weight:600; color:var(--muted); transition:all .15s; }
+    .nav a:hover, .nav a[href='/dashboard'] { background:var(--primary); color:#fff; text-decoration:none; }
+
+    .container { max-width:1100px; margin:0 auto; padding:20px; }
+    .container.wide { max-width:1380px; }
+    .page-title-row { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:16px; }
+    .page-title-row h1 { font-size:22px; font-weight:700; color:#0f172a; }
+    .page-title-row .muted { font-size:13px; margin-top:2px; }
+    .toolbar { display:flex; gap:8px; }
+
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:20px; box-shadow:var(--card-shadow); }
+    .card-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; }
+    .card-head h2 { font-size:15px; font-weight:700; color:#0f172a; }
+
+    .camera-row { display:grid; grid-template-columns:1.5fr 1fr; gap:16px; align-items:stretch; margin-bottom:16px; }
+    .info-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:stretch; }
+    .videoWrap { position:relative; width:100%; background:#0f172a; border-radius:12px; overflow:hidden; border:1px solid var(--line); min-height:320px; }
+    .videoWrap img { width:100%; display:block; user-select:none; }
+    .video-actions { margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; }
+    .roi-box,.roi-selection { position:absolute; border:2px solid #ef4444; pointer-events:none; }
+    .roi-box.hidden,.roi-selection.hidden,.notice.hidden,.flash.hidden { display:none; }
+    .roi-selection { border-style:dashed; background:rgba(239,68,68,.12); }
+
+    .metric { margin:10px 0 16px; }
+    .metric-label { color:var(--muted); font-size:13px; font-weight:500; }
+    .metric-value { font-size:28px; font-weight:800; line-height:1.2; color:#0f172a; }
+
+    .state-banner { padding:14px 16px; border-radius:12px; border:2px solid var(--line); background:#f8fafc; display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; transition:border-color .3s, background .3s; }
+    .state-banner:has(.badge.ok) { border-color:var(--ok); background:var(--okBg); }
+    .state-banner:has(.badge.warning) { border-color:var(--warn); background:var(--warnBg); }
+    .state-banner:has(.badge.error) { border-color:var(--danger); background:var(--dangerBg); }
+    .state-banner .state-info { flex:1; }
+    .state-banner .state-label { font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+    .state-banner:has(.badge.ok) .state-label { color:var(--ok); }
+    .state-banner:has(.badge.warning) .state-label { color:var(--warn); }
+    .state-banner:has(.badge.error) .state-label { color:var(--danger); }
+    .state-banner .state-value { font-size:22px; font-weight:800; color:#0f172a; margin-top:2px; }
+    .state-banner:has(.badge.ok) .state-value { color:#15803d; }
+    .state-banner:has(.badge.warning) .state-value { color:#b45309; }
+    .state-banner:has(.badge.error) .state-value { color:#b91c1c; }
+    .state-banner .badge { font-size:12px; padding:6px 14px; }
+    .state-badge-inline { padding:0; border:none; background:none; border-radius:0; font-size:13px; font-weight:700; letter-spacing:.03em; margin-top:4px; }
+
+    .status-list { display:grid; gap:0; }
+    .status-list > div { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid #f1f5f9; }
+    .status-list > div:last-child { border-bottom:none; }
+    .status-list span { color:var(--muted); font-size:13px; font-weight:400; }
+    .status-list strong { font-size:13px; font-weight:700; color:#0f172a; }
+    .compact-status > div { padding:7px 0; }
+
+    .badge { display:inline-flex; align-items:center; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:700; letter-spacing:.03em; text-transform:uppercase; border:1px solid var(--line); background:#f8fafc; color:var(--muted); }
+    .badge.ok { border-color:var(--okBorder); background:var(--okBg); color:var(--ok); }
+    .badge.error { border-color:var(--dangerBorder); background:var(--dangerBg); color:var(--danger); }
+    .badge.warning { border-color:var(--warnBorder); background:var(--warnBg); color:var(--warn); }
+
+    label { display:block; margin-top:10px; margin-bottom:5px; color:var(--muted); font-size:13px; font-weight:600; }
+    input, select { width:100%; padding:9px 12px; border-radius:8px; border:1.5px solid var(--line); background:#f8fafc; color:var(--text); font-size:14px; outline:none; transition:border-color .15s, box-shadow .15s; }
+    input:focus, select:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(37,99,235,.08); background:#fff; }
+
+    .btn { background:linear-gradient(135deg,#2563eb,#3b82f6); border:none; color:white; padding:8px 14px; border-radius:8px; cursor:pointer; font-weight:600; font-size:13px; transition:transform .1s, box-shadow .15s; box-shadow:0 1px 4px rgba(37,99,235,.2); }
+    .btn:hover { transform:translateY(-1px); box-shadow:0 3px 12px rgba(37,99,235,.25); }
+    .btn:active { transform:translateY(0); }
+    .btn.secondary { background:#f1f5f9; color:#334155; box-shadow:none; border:1px solid var(--line); }
+    .btn.secondary:hover { background:#e2e8f0; transform:none; }
+    .btn.danger { background:#dc2626; box-shadow:0 1px 4px rgba(220,38,38,.2); }
+    .btn.danger:hover { background:#b91c1c; }
+
+    .muted { color:var(--muted); }
+    .small { font-size:12px; line-height:1.5; }
+
+    .ptz-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-top:12px; }
+    .ptz-btn { min-height:42px; font-size:17px; border-radius:10px; }
+    .ptz-center { cursor:default; opacity:.6; }
+    .zoom-row { margin-top:8px; display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+
+    .note-list { margin:0; padding-left:18px; display:grid; gap:6px; font-size:13px; color:var(--muted); line-height:1.6; }
+    .note-list li::marker { color:var(--primary); }
+    .note-list b { color:var(--text); }
+
+    .network-scan-box { margin-top:12px; padding-top:4px; }
+    .network-form-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+    .network-form-row .btn { flex:1 1 160px; }
+
+    .debug-preview { width:100%; display:block; border-radius:12px; border:1px solid var(--line); background:#0f172a; min-height:160px; max-height:300px; object-fit:contain; }
+    .preview-wrap { position:relative; width:100%; }
+    .preview-overlay { position:absolute; inset:0; pointer-events:none; }
+    .calib-marker { position:absolute; width:16px; height:16px; border-radius:999px; border:2px solid #fff; background:rgba(37,99,235,.9); color:#fff; font-size:10px; font-weight:700; display:flex; align-items:center; justify-content:center; transform:translate(-50%, -50%); box-shadow:0 0 0 1px rgba(0,0,0,.15); }
+    .calib-marker.saved { background:rgba(22,163,74,.9); }
+    .calib-marker.pending { background:rgba(217,119,6,.9); }
+    .calib-marker-label { position:absolute; top:-18px; left:50%; transform:translateX(-50%); white-space:nowrap; font-size:10px; line-height:1; padding:2px 5px; border-radius:999px; background:rgba(15,23,42,.8); color:#fff; }
+    .calib-mark-btn.active-calib { background:var(--primary) !important; color:#fff !important; border-color:var(--primary) !important; }
+    .calib-mark-btn.marked { box-shadow:0 0 0 2px rgba(217,119,6,.4); }
+    .calib-mark-btn.saved-mark { box-shadow:0 0 0 2px rgba(22,163,74,.4); }
+
+    .usb-cameras-grid { display:grid; grid-template-columns:1fr; gap:0; }
+    .usb-cam-layout { display:grid; grid-template-columns:1.5fr 1fr; gap:16px; align-items:stretch; margin-bottom:16px; }
+    .usb-cam-video { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:20px; box-shadow:var(--card-shadow); }
+    .usb-cam-video .videoWrap { min-height:320px; }
+    .usb-cam-video .videoWrap img { width:100%; display:block; border-radius:12px; background:#0f172a; min-height:320px; object-fit:contain; }
+    .usb-cam-detection { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:20px; box-shadow:var(--card-shadow); }
+
+    .ai-box-overlay { position:absolute; top:12px; left:12px; z-index:10; background:rgba(15,23,42,.78); backdrop-filter:blur(6px); border-radius:10px; padding:10px 14px; color:#fff; font-family:inherit; pointer-events:none; border:2px solid rgba(255,255,255,.15); min-width:100px; transition:border-color .3s, background .3s; }
+    .ai-box-overlay.ai-ok { border-color:var(--ok); }
+    .ai-box-overlay.ai-warning { border-color:var(--warn); }
+    .ai-box-overlay.ai-error { border-color:var(--danger); }
+    .ai-box-state { font-size:16px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; line-height:1.2; }
+    .ai-ok .ai-box-state { color:#4ade80; }
+    .ai-warning .ai-box-state { color:#fbbf24; }
+    .ai-error .ai-box-state { color:#f87171; }
+    .ai-box-detail { font-size:12px; font-weight:500; color:rgba(255,255,255,.7); margin-top:3px; }
+    .ai-box-sep { margin:0 4px; opacity:.5; }
+
+    @media (max-width:980px) {
+      .camera-row { grid-template-columns:1fr; }
+      .info-grid { grid-template-columns:1fr; }
+      .usb-cam-layout { grid-template-columns:1fr; }
+      .page-title-row { flex-direction:column; align-items:flex-start; }
+      .topbar { padding:12px 16px; }
+    }
+    @media (max-width:600px) {
+      .container { padding:12px; }
+      .card { padding:14px; border-radius:12px; }
+      .topbar { flex-direction:column; align-items:flex-start; gap:8px; padding:10px 14px; }
+      .nav { width:100%; gap:4px; flex-wrap:wrap; }
+      .nav a { padding:6px 10px; font-size:12px; flex:1 1 auto; text-align:center; min-width:0; white-space:nowrap; }
+      .brand { font-size:14px; }
+      .brand-icon { width:24px; height:24px; border-radius:6px; }
+      .brand-icon svg { width:14px; height:14px; }
+      .page-title-row h1 { font-size:18px; }
+      .toolbar { width:100%; }
+      .toolbar .btn { flex:1; text-align:center; }
+      .state-banner { flex-direction:column; align-items:flex-start; gap:8px; padding:12px; }
+      .state-banner .state-value { font-size:18px; }
+      .videoWrap { min-height:200px; border-radius:10px; }
+      .video-actions { gap:6px; }
+      .video-actions .btn { flex:1; text-align:center; font-size:12px; padding:7px 8px; }
+      .ptz-grid { gap:4px; }
+      .ptz-btn { min-height:38px; font-size:15px; border-radius:8px; }
+      .zoom-row { gap:4px; }
+      .status-list > div { padding:7px 0; }
+      .status-list span, .status-list strong { font-size:12px; }
+      .metric-value { font-size:24px; }
+      .debug-preview { min-height:120px; max-height:220px; border-radius:10px; }
+      .network-form-row { gap:6px; }
+      .network-form-row .btn { flex:1 1 120px; font-size:12px; }
+      input, select { padding:8px 10px; font-size:16px; }
+      .note-list { font-size:12px; gap:4px; }
+      .calib-mark-btn { font-size:12px; padding:6px 8px; }
+      .usb-cam-layout { grid-template-columns:1fr; }
+      .usb-cam-video .videoWrap { min-height:200px; }
+      .usb-cam-video .videoWrap img { min-height:200px; }
+    }
+  </style>
+</head>
+<body>
+  <header class='topbar'>
+    <div class='brand'><span class='brand-icon'><svg viewBox='0 0 24 24'><path d='M12 2C6.48 2 2 6 2 10c0 5.25 8.33 12.17 9.58 13.19a.64.64 0 0 0 .84 0C13.67 22.17 22 15.25 22 10c0-4-4.48-8-10-8z'/><path d='M7 10c0 1.5.8 3.2 2.2 4.8L12 18l2.8-3.2C16.2 13.2 17 11.5 17 10'/></svg></span>RiverLevel</div>
+    <nav class='nav'>
+      <a href='/dashboard'>Dashboard</a>
+      <a href='/image-processing'>Image Processing</a>
+      <a href='/history'>History</a>
+      <a href='/settings'>Settings</a>
+      <a href='/logout'>Logout</a>
+    </nav>
+  </header>
+  <main class='container wide'>
+    <div class='page-title-row'>
+      <div>
+        <h1>AI Flood Monitoring Dashboard</h1>
+        <p class='muted'>Live display and live AI share the same stream for accurate ROI matching.</p>
+      </div>
+      <div class='toolbar'>
+        <button class='btn secondary' id='liveStopBtn'>Stop Live AI</button>
+        <button class='btn' id='liveStartBtn'>Start Live AI</button>
+      </div>
+    </div>
+    <div class='camera-row'>
+      <section class='card'>
+        <div class='card-head'>
+          <h2>San juan River</h2>
+          <div id='videoStatus' class='badge'>Checking...</div>
+        </div>
+        <div class='videoWrap'>
+          <img id='videoFeed' src='/video_feed' alt='Live video feed' />
+          <div id='roiBox' class='roi-box hidden'></div>
+          <div id='roiSelection' class='roi-selection hidden'></div>
+          <div id='cam1AiBox' class='ai-box-overlay'>
+            <div class='ai-box-state' id='cam1AiState'>WAITING</div>
+            <div class='ai-box-detail'>
+              <span id='cam1AiLevel'>-- m</span>
+              <span class='ai-box-sep'>&bull;</span>
+              <span id='cam1AiConf'>--%</span>
+            </div>
+          </div>
+        </div>
+        <div class='video-actions' style='display:none;'>
+          <button class='btn secondary' id='selectRoiBtn'>Select ROI</button>
+          <button class='btn' id='saveRoiBtn' disabled>Save ROI</button>
+          <button class='btn danger' id='clearRoiBtn'>Clear ROI</button>
+        </div>
+        <p class='muted small' style='display:none;'>Press <b>Select ROI</b>, drag on the image, release, then press <b>Save ROI</b>.</p>
+      </section>
+
+      <section class='card'>
+        <div class='card-head'>
+          <h2>Current Detection</h2>
+        </div>
+        <div class='state-banner'>
+          <div class='state-info'>
+            <div class='state-label'>Detected River Level</div>
+            <div id='riverLevelText' class='state-value badge'>No detected</div>
+            <div id='stateBadge' class='badge ok state-badge-inline'>NORMAL</div>
+          </div>
+        </div>
+        <div class='metric'>
+          <div class='metric-label'>Water Level</div>
+          <div id='riverLevelMeter' class='metric-value'>-- m</div>
+          <div style='margin-top:8px; font-size:12px; line-height:1.8; color:var(--muted);'>
+            <span style='display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--ok); margin-right:4px; vertical-align:middle;'></span><b style='color:var(--ok);'>Green</b> = Normal &nbsp;
+            <span style='display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--warn); margin-right:4px; vertical-align:middle;'></span><b style='color:var(--warn);'>Yellow</b> = Warning &nbsp;
+            <span style='display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--danger); margin-right:4px; vertical-align:middle;'></span><b style='color:var(--danger);'>Red</b> = Critical / Overflow
+          </div>
+        </div>
+        <div class='status-list' style='display:none'>
+          <div><span>Live detection</span><strong id='liveAiStatus'>--</strong></div>
+          <div><span>Detection interval</span><strong>{{ '%.1f'|format(settings.detection_interval_s) }} s</strong></div>
+          <div><span>Data save interval</span><strong>{{ '%.1f'|format(settings.data_save_interval_s or 5.0) }} s</strong></div>
+          <div><span>Warning level</span><strong>{{ '%.1f'|format(settings.warning_level_m) }} m</strong></div>
+          <div><span>Critical level</span><strong>{{ '%.1f'|format(settings.critical_level_m) }} m</strong></div>
+        </div>
+      </section>
+    </div>
+
+    <div class='camera-row' id='usbCam2Row'>
+      <section class='card'>
+        <div class='card-head'>
+          <h2>Marketplace</h2>
+          <div id='usbCam2Status' class='badge'>No camera</div>
+        </div>
+        <div class='videoWrap' id='usbCam2VideoWrap'>
+          <div id='usbCam2Placeholder' style='position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; color:var(--muted); font-size:14px; font-weight:600;'>No USB camera detected</div>
+          <img id='usbCam2Feed' style='display:none;' alt='Live Camera 2' />
+          <div id='usbRoiBox' class='roi-box hidden'></div>
+          <div id='usbRoiSelection' class='roi-selection hidden'></div>
+          <div id='usbCam2AiBox' class='ai-box-overlay'>
+            <div class='ai-box-state' id='usbCam2AiState'>WAITING</div>
+            <div class='ai-box-detail'>
+              <span id='usbCam2AiLevel'>-- ft</span>
+              <span class='ai-box-sep'>&bull;</span>
+              <span id='usbCam2AiConf'>--%</span>
+            </div>
+          </div>
+        </div>
+        <div class='video-actions' style='display:none;'>
+          <button class='btn secondary' id='usbSelectRoiBtn'>Select ROI</button>
+          <button class='btn' id='usbSaveRoiBtn' disabled>Save ROI</button>
+          <button class='btn danger' id='usbClearRoiBtn'>Clear ROI</button>
+        </div>
+        <p class='muted small' style='display:none;'>Press <b>Select ROI</b>, drag on the image, release, then press <b>Save ROI</b>.</p>
+      </section>
+
+      <section class='card'>
+        <div class='card-head'>
+          <h2>Current Detection</h2>
+        </div>
+        <div class='state-banner' id='usbCam2Banner'>
+          <div class='state-info'>
+            <div class='state-label'>Detected River Level</div>
+            <div id='usbCam2LevelText' class='state-value badge'>No detected</div>
+            <div id='usbCam2StateBadge' class='badge state-badge-inline'>--</div>
+          </div>
+        </div>
+        <div class='metric'>
+          <div class='metric-label'>Water Level</div>
+          <div id='usbCam2LevelMeter' class='metric-value'>-- ft</div>
+          <div style='margin-top:8px; font-size:12px; line-height:1.8; color:var(--muted);'>
+            <span style='display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--ok); margin-right:4px; vertical-align:middle;'></span><b style='color:var(--ok);'>Green</b> = Normal &nbsp;
+            <span style='display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--warn); margin-right:4px; vertical-align:middle;'></span><b style='color:var(--warn);'>Yellow</b> = Warning &nbsp;
+            <span style='display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--danger); margin-right:4px; vertical-align:middle;'></span><b style='color:var(--danger);'>Red</b> = Critical / Overflow
+          </div>
+        </div>
+        <div class='status-list' style='margin-top:8px;'>
+          <div><span>Confidence</span><strong id='usbCam2Confidence'>--</strong></div>
+        </div>
+      </section>
+    </div>
+
+    <div id='usbCamerasSection' style='display:none;'>
+      <div id='usbCamerasGrid' class='usb-cameras-grid'></div>
+    </div>
+
+    <div class='info-grid'>
+
+      <section class='card card-status'>
+        <div class='card-head'>
+          <h2>Stream Status</h2>
+          <div id='liveAiBadge' class='badge'>--</div>
+        </div>
+        <div class='status-list'>
+          <div><span>Main display stream</span><strong id='displayStreamStatus'>Checking...</strong></div>
+          <div><span>AI detection stream</span><strong id='aiStreamStatus'>Checking...</strong></div>
+          <div><span>Camera host</span><strong>{{ settings.camera_ip or '--' }}</strong></div>
+          <div><span>RTSP port</span><strong>{{ settings.rtsp_port }}</strong></div>
+          <div><span>Main path</span><strong>{{ settings.rtsp_main_path }}</strong></div>
+          <div><span>Effective AI path</span><strong>{{ settings.effective_ai_path }}</strong></div>
+        </div>
+      </section>
+
+      <section class='card card-status'>
+        <div class='card-head'>
+          <h2>AI Input Preview</h2>
+          <div class='badge ok'>ROI Crop</div>
+        </div>
+        <div id='aiDebugPreviewWrap' class='preview-wrap'>
+          <img id='aiDebugPreview' class='debug-preview' src='/ai/debug/latest/raw' alt='Latest AI ROI preview' />
+          <div id='aiCalibrationOverlay' class='preview-overlay'></div>
+        </div>
+        <p class='muted small'>Latest full ROI crop for calibration and debugging. Calibration clicks are saved against this image and the pixel-to-meter mapping stays consistent.</p>
+      </section>
+
+      <section class='card card-status' style='display:none;'>
+        <div class='card-head'>
+          <h2>Gauge Calibration</h2>
+          <div id='calibrationBadge' class='badge warning'>Not calibrated</div>
+        </div>
+        <p class='muted small'>Click a mark button, then click the matching line on the <b>AI Input Preview</b>. Save when done.</p>
+        <div class='video-actions'>
+          <button class='btn secondary calib-mark-btn' data-level='19'>Mark 19</button>
+          <button class='btn secondary calib-mark-btn' data-level='18'>Mark 18</button>
+          <button class='btn secondary calib-mark-btn' data-level='17'>Mark 17</button>
+          <button class='btn secondary calib-mark-btn' data-level='16'>Mark 16</button>
+          <button class='btn secondary calib-mark-btn' data-level='15'>Mark 15</button>
+          <button class='btn secondary calib-mark-btn' data-level='14'>Mark 14</button>
+        </div>
+        <div class='status-list compact-status'>
+          <div><span>Selected mark</span><strong id='calibrationSelected'>None</strong></div>
+          <div><span>Pending points</span><strong id='calibrationPending'>0</strong></div>
+          <div><span>Saved marks</span><strong id='calibrationSaved'>--</strong></div>
+        </div>
+        <div class='video-actions'>
+          <button class='btn' id='saveCalibrationBtn'>Save Calibration</button>
+          <button class='btn danger' id='clearCalibrationBtn'>Clear Calibration</button>
+        </div>
+      </section>
+
+      <section class='card card-ptz'>
+        <div class='card-head'>
+          <h2>Camera Controls</h2>
+          <div id='ptzBadge' class='badge warning'>Not connected</div>
+        </div>
+        <div class='status-list compact-status'>
+          <div><span>PTZ status</span><strong id='ptzStatusText'>Waiting</strong></div>
+          <div><span>ONVIF port</span><strong>{{ settings.onvif_port }}</strong></div>
+          <div><span>PTZ speed</span><strong>{{ '%.1f'|format(settings.ptz_speed) }}</strong></div>
+        </div>
+        <div class='video-actions'>
+          <button class='btn' id='ptzConnectBtn'>Connect PTZ</button>
+          <button class='btn secondary' id='ptzStopBtn'>STOP</button>
+        </div>
+        <div class='ptz-grid'>
+          <button class='btn secondary ptz-btn' data-dir='up_left'>↖</button>
+          <button class='btn secondary ptz-btn' data-dir='up'>↑</button>
+          <button class='btn secondary ptz-btn' data-dir='up_right'>↗</button>
+          <button class='btn secondary ptz-btn' data-dir='left'>←</button>
+          <button class='btn secondary ptz-btn ptz-center' id='ptzCenterLabel' disabled>PTZ</button>
+          <button class='btn secondary ptz-btn' data-dir='right'>→</button>
+          <button class='btn secondary ptz-btn' data-dir='down_left'>↙</button>
+          <button class='btn secondary ptz-btn' data-dir='down'>↓</button>
+          <button class='btn secondary ptz-btn' data-dir='down_right'>↘</button>
+        </div>
+        <div class='zoom-row'>
+          <button class='btn secondary ptz-btn' data-dir='zoom_in'>Zoom +</button>
+          <button class='btn secondary ptz-btn' data-dir='zoom_out'>Zoom -</button>
+        </div>
+      </section>
+
+      <section class='card card-status'>
+        <div class='card-head'>
+          <h2>Wi&#8209;Fi Access</h2>
+          <div id='networkModeBadge' class='badge warning'>Checking...</div>
+        </div>
+        <div class='status-list compact-status'>
+          <div><span>Wi&#8209;Fi status</span><strong id='networkModeText'>Checking...</strong></div>
+          <div><span>Current IP</span><strong id='networkIpText'>--</strong></div>
+          <div><span>Active connection</span><strong id='networkActiveConnText'>--</strong></div>
+          <div><span>Saved Wi&#8209;Fi SSID</span><strong id='networkSavedRouterText'>{{ settings.router_ssid or '--' }}</strong></div>
+        </div>
+        <div class='network-scan-box'>
+          <div class='network-form-row'>
+            <button class='btn secondary' id='scanWifiBtn'>Scan Wi&#8209;Fi</button>
+            <button class='btn secondary' id='refreshNetworkBtn'>Refresh</button>
+          </div>
+          <label for='routerScanList'>Available networks</label>
+          <select id='routerScanList'>
+            <option value=''>Click Scan Wi&#8209;Fi first</option>
+          </select>
+          <label for='routerPasswordField'>Router Wi&#8209;Fi password</label>
+          <input id='routerPasswordField' type='password' placeholder='Enter router password for the selected SSID' />
+          <div class='network-form-row'>
+            <button class='btn' id='connectRouterBtn'>Connect &amp; Save</button>
+            <button class='btn secondary' id='switchRouterBtn'>Reconnect Wi&#8209;Fi</button>
+          </div>
+        </div>
+        <p class='muted small' id='networkHelperNotice'>Use <b>Scan Wi&#8209;Fi</b>, choose an SSID, enter its password, then press <b>Connect &amp; Save</b>. This system uses <b>router Wi&#8209;Fi only</b>.</p>
+      </section>
+
+    </div>
+
+
+  </main>
+  <script src='/static/app.js?v={{ range(100000,999999)|random }}'></script>
+</body>
+</html>

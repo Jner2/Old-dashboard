@@ -1,0 +1,27 @@
+RiverLevel Phase 1 AI Merge Package
+==================================
+
+Included in this package:
+- DB migration for new camera/settings/ROI/history fields
+- Main stream display + substream AI pipeline
+- Live TFLite detection from IP cam substream
+- Upload-image analysis page
+- ROI select/save/clear in browser
+- Detection history page
+- Copied model_unquant.tflite and labels.txt into project root
+
+Not included yet in this package:
+- ONVIF PTZ controls
+- single/multi-shot capture tools
+- automatic SMS sending on threshold transitions
+- chart widgets
+
+Recommended test flow:
+1. Replace your files with this package in ~/riverlevel_dev
+2. Keep your existing admin account and river.db
+3. Activate your venv
+4. Install any missing packages from requirements_phase1_merge.txt
+5. Start with: python app.py
+6. Open Settings and update camera IP / credentials / RTSP paths
+7. Open Dashboard and set ROI
+8. Open Image Processing and test upload

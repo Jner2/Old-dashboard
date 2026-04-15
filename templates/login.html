@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang='en'>
+<head>
+  <meta charset='utf-8' />
+  <meta name='viewport' content='width=device-width,initial-scale=1' />
+  <title>Login • RiverLevel</title>
+  <style>
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Segoe UI',system-ui,-apple-system,sans-serif; background:#f0f4f8; color:#1e293b; min-height:100vh; display:flex; align-items:center; justify-content:center; }
+    .login-page { width:100%; max-width:440px; padding:20px; }
+    .login-card { background:#fff; border-radius:20px; padding:40px 36px 36px; box-shadow:0 4px 32px rgba(0,0,0,.06), 0 1px 4px rgba(0,0,0,.04); }
+    .logo-area { text-align:center; margin-bottom:28px; }
+    .logo-icon { width:56px; height:56px; background:linear-gradient(135deg,#2563eb,#3b82f6); border-radius:16px; display:inline-flex; align-items:center; justify-content:center; margin-bottom:14px; box-shadow:0 4px 16px rgba(37,99,235,.25); }
+    .logo-icon svg { width:28px; height:28px; fill:none; stroke:#fff; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .login-card h1 { font-size:22px; font-weight:700; color:#0f172a; margin-bottom:4px; text-align:center; }
+    .login-card .subtitle { font-size:14px; color:#64748b; text-align:center; margin-bottom:6px; }
+    .flash-area { margin:16px 0 4px; }
+    .flash { padding:10px 14px; border-radius:10px; font-size:13px; }
+    .flash.error { background:#fef2f2; color:#991b1b; border:1px solid #fecaca; }
+    .flash.message { background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; }
+    .flash.ok { background:#f0fdf4; color:#166534; border:1px solid #bbf7d0; }
+    .form-group { margin-top:18px; }
+    .form-group label { display:block; font-size:13px; font-weight:600; color:#334155; margin-bottom:6px; letter-spacing:.01em; }
+    .form-group input { width:100%; padding:11px 14px; border:1.5px solid #e2e8f0; border-radius:10px; font-size:15px; color:#1e293b; background:#f8fafc; outline:none; transition:border-color .15s, box-shadow .15s; }
+    .form-group input:focus { border-color:#2563eb; box-shadow:0 0 0 3px rgba(37,99,235,.1); background:#fff; }
+    .form-group input::placeholder { color:#94a3b8; }
+    .submit-btn { width:100%; margin-top:24px; padding:12px; background:linear-gradient(135deg,#2563eb,#3b82f6); color:#fff; border:none; border-radius:10px; font-size:15px; font-weight:600; cursor:pointer; transition:transform .1s, box-shadow .15s; box-shadow:0 2px 8px rgba(37,99,235,.25); }
+    .submit-btn:hover { transform:translateY(-1px); box-shadow:0 4px 16px rgba(37,99,235,.3); }
+    .submit-btn:active { transform:translateY(0); }
+    .footer-text { text-align:center; margin-top:20px; font-size:12px; color:#94a3b8; }
+    .footer-text svg { width:13px; height:13px; vertical-align:-2px; stroke:#94a3b8; fill:none; stroke-width:2; margin-right:2px; }
+    @media (max-width:480px) {
+      .login-page { padding:16px; }
+      .login-card { padding:28px 20px 24px; border-radius:16px; }
+      .login-card h1 { font-size:20px; }
+      .logo-icon { width:48px; height:48px; border-radius:14px; }
+      .logo-icon svg { width:24px; height:24px; }
+      .form-group input { padding:12px; font-size:16px; }
+      .submit-btn { padding:14px; font-size:16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class='login-page'>
+    <div class='login-card'>
+      <div class='logo-area'>
+        <div class='logo-icon'>
+          <svg viewBox='0 0 24 24'><path d='M12 2C6.48 2 2 6 2 10c0 5.25 8.33 12.17 9.58 13.19a.64.64 0 0 0 .84 0C13.67 22.17 22 15.25 22 10c0-4-4.48-8-10-8z'/><path d='M7 10c0 1.5.8 3.2 2.2 4.8L12 18l2.8-3.2C16.2 13.2 17 11.5 17 10'/></svg>
+        </div>
+        <h1>RiverLevel</h1>
+        <p class='subtitle'>Sign in to your monitoring dashboard</p>
+      </div>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class='flash-area'>
+            {% for category, message in messages %}
+              <div class='flash {{ category }}'>{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+      <form method='post'>
+        <div class='form-group'>
+          <label for='username'>Username</label>
+          <input id='username' name='username' autocomplete='username' placeholder='Enter your username' required />
+        </div>
+        <div class='form-group'>
+          <label for='password'>Password</label>
+          <input id='password' name='password' type='password' autocomplete='current-password' placeholder='Enter your password' required />
+        </div>
+        <button class='submit-btn' type='submit'>Sign in</button>
+      </form>
+      <p class='footer-text'>
+        <svg viewBox='0 0 24 24' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='11' width='18' height='11' rx='2' ry='2'/><path d='M7 11V7a5 5 0 0 1 10 0v4'/></svg>
+        Secure connection to your Raspberry Pi
+      </p>
+    </div>
+  </div>
+</body>
+</html>

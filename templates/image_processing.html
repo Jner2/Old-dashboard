@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang='en'>
+<head>
+  <meta charset='utf-8' />
+  <meta name='viewport' content='width=device-width,initial-scale=1' />
+  <title>Image Processing • RiverLevel</title>
+  <link rel='stylesheet' href='/static/style.css' />
+  <style>
+    :root { --bg:#f0f4f8; --panel:#ffffff; --line:#e2e8f0; --line2:#cbd5e1; --text:#1e293b; --muted:#64748b; --primary:#2563eb; --primary2:#1d4ed8; --danger:#dc2626; --dangerBg:#fef2f2; --dangerBorder:#fecaca; --ok:#16a34a; --okBg:#f0fdf4; --okBorder:#bbf7d0; --warn:#d97706; --warnBg:#fffbeb; --warnBorder:#fde68a; --card-shadow:0 1px 3px rgba(0,0,0,.04), 0 4px 24px rgba(0,0,0,.06); }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Segoe UI',system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); }
+    a { color:var(--primary); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+
+    .topbar { display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; padding:14px 24px; background:#fff; border-bottom:1px solid var(--line); box-shadow:0 1px 4px rgba(0,0,0,.03); position:sticky; top:0; z-index:50; }
+    .brand { display:inline-flex; align-items:center; gap:8px; font-weight:800; font-size:16px; color:var(--primary); letter-spacing:.01em; }
+    .brand-icon { width:28px; height:28px; background:linear-gradient(135deg,#2563eb,#3b82f6); border-radius:8px; display:inline-flex; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(37,99,235,.2); }
+    .brand-icon svg { width:16px; height:16px; fill:none; stroke:#fff; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .nav { display:flex; flex-wrap:wrap; gap:6px; }
+    .nav a { padding:7px 14px; border-radius:8px; font-size:13px; font-weight:600; color:var(--muted); transition:all .15s; }
+    .nav a:hover, .nav a[href='/image-processing'] { background:var(--primary); color:#fff; text-decoration:none; }
+
+    .container { max-width:1100px; margin:0 auto; padding:20px; }
+    .page-title-row { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:16px; }
+    .page-title-row h1 { font-size:22px; font-weight:700; color:#0f172a; }
+    .page-title-row .muted { font-size:13px; margin-top:2px; }
+
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:20px; box-shadow:var(--card-shadow); }
+    .card-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; }
+    .card-head h2 { font-size:15px; font-weight:700; color:#0f172a; }
+
+    .content-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:stretch; }
+
+    .state-banner { padding:14px 16px; border-radius:12px; border:2px solid var(--line); background:#f8fafc; display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; transition:border-color .3s, background .3s; }
+    .state-banner:has(.badge.ok) { border-color:var(--ok); background:var(--okBg); }
+    .state-banner:has(.badge.warning) { border-color:var(--warn); background:var(--warnBg); }
+    .state-banner:has(.badge.error) { border-color:var(--danger); background:var(--dangerBg); }
+    .state-banner .state-info { flex:1; }
+    .state-banner .state-label { font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+    .state-banner:has(.badge.ok) .state-label { color:var(--ok); }
+    .state-banner:has(.badge.warning) .state-label { color:var(--warn); }
+    .state-banner:has(.badge.error) .state-label { color:var(--danger); }
+    .state-banner .state-value { font-size:22px; font-weight:800; color:#0f172a; margin-top:2px; }
+    .state-banner:has(.badge.ok) .state-value { color:#15803d; }
+    .state-banner:has(.badge.warning) .state-value { color:#b45309; }
+    .state-banner:has(.badge.error) .state-value { color:#b91c1c; }
+    .state-banner .badge { font-size:12px; padding:6px 14px; }
+    .state-badge-inline { padding:0; border:none; background:none; border-radius:0; font-size:13px; font-weight:700; letter-spacing:.03em; margin-top:4px; }
+
+    .status-list { display:grid; gap:0; }
+    .status-list > div { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid #f1f5f9; }
+    .status-list > div:last-child { border-bottom:none; }
+    .status-list span { color:var(--muted); font-size:13px; font-weight:400; }
+    .status-list strong { font-size:13px; font-weight:700; color:#0f172a; }
+
+    .badge { display:inline-flex; align-items:center; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:700; letter-spacing:.03em; text-transform:uppercase; border:1px solid var(--line); background:#f8fafc; color:var(--muted); }
+    .badge.ok { border-color:var(--okBorder); background:var(--okBg); color:var(--ok); }
+    .badge.error { border-color:var(--dangerBorder); background:var(--dangerBg); color:var(--danger); }
+    .badge.warning { border-color:var(--warnBorder); background:var(--warnBg); color:var(--warn); }
+
+    label { display:block; margin-top:10px; margin-bottom:5px; color:var(--muted); font-size:13px; font-weight:600; }
+    input, select { width:100%; padding:9px 12px; border-radius:8px; border:1.5px solid var(--line); background:#f8fafc; color:var(--text); font-size:14px; outline:none; transition:border-color .15s, box-shadow .15s; }
+    input:focus, select:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(37,99,235,.08); background:#fff; }
+
+    .btn { background:linear-gradient(135deg,#2563eb,#3b82f6); border:none; color:white; padding:8px 14px; border-radius:8px; cursor:pointer; font-weight:600; font-size:13px; transition:transform .1s, box-shadow .15s; box-shadow:0 1px 4px rgba(37,99,235,.2); }
+    .btn:hover { transform:translateY(-1px); box-shadow:0 3px 12px rgba(37,99,235,.25); }
+    .btn:active { transform:translateY(0); }
+
+    .muted { color:var(--muted); }
+    .small { font-size:12px; line-height:1.5; }
+
+    .upload-form { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+    .upload-form input[type='file'] { flex:1; min-width:200px; }
+
+    .flash { padding:10px 14px; border-radius:10px; font-size:13px; font-weight:600; margin-top:12px; }
+    .flash.error { background:var(--dangerBg); color:var(--danger); border:1px solid var(--dangerBorder); }
+    .flash.hidden { display:none; }
+
+    @media (max-width:768px) {
+      .content-grid { grid-template-columns:1fr; }
+      .page-title-row { flex-direction:column; align-items:flex-start; }
+      .topbar { padding:12px 16px; }
+    }
+    @media (max-width:600px) {
+      .container { padding:12px; }
+      .card { padding:14px; border-radius:12px; }
+      .topbar { flex-direction:column; align-items:flex-start; gap:8px; padding:10px 14px; }
+      .nav { width:100%; gap:4px; flex-wrap:wrap; }
+      .nav a { padding:6px 10px; font-size:12px; flex:1 1 auto; text-align:center; min-width:0; white-space:nowrap; }
+      .brand { font-size:14px; }
+      .brand-icon { width:24px; height:24px; border-radius:6px; }
+      .brand-icon svg { width:14px; height:14px; }
+      .page-title-row h1 { font-size:18px; }
+      .state-banner { flex-direction:column; align-items:flex-start; gap:8px; padding:12px; }
+      .state-banner .state-value { font-size:18px; }
+      .upload-form { flex-direction:column; }
+      .upload-form input[type='file'] { min-width:auto; width:100%; }
+      .upload-form .btn { width:100%; text-align:center; }
+      input, select { padding:8px 10px; font-size:16px; }
+      .status-list span, .status-list strong { font-size:12px; }
+    }
+  </style>
+</head>
+<body>
+  <header class='topbar'>
+    <div class='brand'><span class='brand-icon'><svg viewBox='0 0 24 24'><path d='M12 2C6.48 2 2 6 2 10c0 5.25 8.33 12.17 9.58 13.19a.64.64 0 0 0 .84 0C13.67 22.17 22 15.25 22 10c0-4-4.48-8-10-8z'/><path d='M7 10c0 1.5.8 3.2 2.2 4.8L12 18l2.8-3.2C16.2 13.2 17 11.5 17 10'/></svg></span>RiverLevel</div>
+    <nav class='nav'>
+      <a href='/dashboard'>Dashboard</a>
+      <a href='/image-processing'>Image Processing</a>
+      <a href='/history'>History</a>
+      <a href='/settings'>Settings</a>
+      <a href='/logout'>Logout</a>
+    </nav>
+  </header>
+  <main class='container'>
+    <div class='page-title-row'>
+      <div>
+        <h1>Image Processing</h1>
+        <p class='muted'>Upload one image and the system will show only the highest-confidence river level class.</p>
+      </div>
+    </div>
+    <div class='content-grid'>
+      <section class='card'>
+        <div class='card-head'>
+          <h2>Upload Image</h2>
+        </div>
+        <form id='uploadForm' class='upload-form'>
+          <input type='file' id='uploadInput' name='file' accept='image/*' required />
+          <select name='camera' id='uploadCamera' style='flex:0 0 auto; width:auto; min-width:120px;'>
+            <option value='cam1'>Camera 1</option>
+            <option value='cam2' selected>Camera 2</option>
+          </select>
+          <button class='btn' type='submit'>Analyze Image</button>
+        </form>
+        <p class='muted small' style='margin-top:10px;'>Select which camera model to use. Uploaded images are analyzed as full image, not ROI-cropped.</p>
+      </section>
+
+      <section class='card'>
+        <div class='card-head'>
+          <h2>Result</h2>
+        </div>
+        <div class='state-banner'>
+          <div class='state-info'>
+            <div class='state-label'>Detected River Level</div>
+            <div id='uploadResultText' class='state-value badge'>No detected</div>
+            <div id='uploadStateBadge' class='badge state-badge-inline'>--</div>
+          </div>
+        </div>
+        <div class='status-list'>
+          <div><span>Status</span><strong id='uploadState'>--</strong></div>
+          <div><span>Confidence</span><strong id='uploadConfidence'>--</strong></div>
+          <div><span>Detection mode</span><strong id='uploadDetectionMode'>--</strong></div>
+        </div>
+        <div id='uploadScores' style='margin-top:12px; display:none;'>
+          <div style='font-size:12px; font-weight:600; color:var(--muted); margin-bottom:6px;'>All Class Scores</div>
+          <div id='uploadScoresList' class='status-list'></div>
+        </div>
+        <div id='uploadError' class='flash error hidden'></div>
+      </section>
+    </div>
+  </main>
+  <script src='/static/app.js'></script>
+</body>
+</html>

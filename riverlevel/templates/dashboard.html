@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dashboard • RiverLevel</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">River Water Level Monitor</div>
+    <nav class="nav">
+      <a href="/settings">Settings</a>
+      <a href="/logout">Logout</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="card">
+      <h1>Dashboard (Stage 3)</h1>
+      <p>Live RTSP + MJPEG streaming enabled. Next: placeholder water-level detector.</p>
+    </div>
+
+    <div class="card">
+      <h2>Live Video</h2>
+      <div id="videoStatus" class="badge">Video: Checking...</div>
+      <div class="videoBox">
+        <img id="videoFeed" src="/video_feed" alt="Live video feed" />
+      </div>
+      <p class="muted">If blank: check RTSP URL in Settings and camera connectivity.</p>
+    </div>
+  </main>
+
+<script>
+async function refreshVideoStatus() {
+  try {
+    const r = await fetch("/video_status");
+    const j = await r.json();
+    const el = document.getElementById("videoStatus");
+    if (j.connected) {
+      el.textContent = "Video: Connected";
+      el.className = "badge ok";
+    } else {
+      el.textContent = "Video: Disconnected";
+      el.className = "badge error";
+    }
+  } catch (e) {
+    const el = document.getElementById("videoStatus");
+    el.textContent = "Video: Status error";
+    el.className = "badge error";
+  }
+}
+setInterval(refreshVideoStatus, 2000);
+refreshVideoStatus();
+</script>
+</body>
+</html>

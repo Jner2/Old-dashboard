@@ -1,0 +1,83 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Settings • RiverLevel</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">River Water Level Monitor</div>
+    <nav class="nav">
+      <a href="/dashboard">Dashboard</a>
+      <a href="/logout">Logout</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h1>Settings</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-area">
+          {% for category, message in messages %}
+            <div class="flash {{category}}">{{message}}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <form method="post" class="card">
+      <h2>Water Level Thresholds (meters)</h2>
+      <label>Warning level (m)</label>
+      <input name="warning_level_m" value="{{settings.warning_level_m}}" required />
+
+      <label>Critical level (m)</label>
+      <input name="critical_level_m" value="{{settings.critical_level_m}}" required />
+
+      <label>Hysteresis / Deadband (m)</label>
+      <input name="hysteresis_m" value="{{settings.hysteresis_m}}" required />
+
+      <h2>SMS</h2>
+      <label>Recipient phone number</label>
+      <input name="phone_number" value="{{settings.phone_number}}" required />
+
+      <label>WARNING SMS template</label>
+      <input name="warning_sms_template" value="{{settings.warning_sms_template}}" required />
+
+      <label>CRITICAL SMS template</label>
+      <input name="critical_sms_template" value="{{settings.critical_sms_template}}" required />
+
+      <h3>SMS behavior</h3>
+      <label>WARNING send count (0 = disable)</label>
+      <input name="warn_send_count" value="{{settings.warn_send_count}}" required />
+
+      <label>WARNING interval (seconds)</label>
+      <input name="warn_send_interval_s" value="{{settings.warn_send_interval_s}}" required />
+
+      <label>CRITICAL send count (0 = disable)</label>
+      <input name="crit_send_count" value="{{settings.crit_send_count}}" required />
+
+      <label>CRITICAL interval (seconds)</label>
+      <input name="crit_send_interval_s" value="{{settings.crit_send_interval_s}}" required />
+
+      <h2>Camera</h2>
+      <label>RTSP URL (no username/password)</label>
+      <input name="rtsp_url" value="{{settings.rtsp_url}}" required />
+
+      <button class="btn" type="submit">Save Settings</button>
+    </form>
+
+    <div class="card">
+      <h3>Template Variables</h3>
+      <p>Later stages will replace these automatically:</p>
+      <ul>
+        <li><b>{level}</b> = current water level (meters)</li>
+        <li><b>{time}</b> = timestamp (Asia/Manila)</li>
+        <li><b>{state}</b> = NORMAL / WARNING / CRITICAL</li>
+      </ul>
+    </div>
+  </main>
+</body>
+</html>

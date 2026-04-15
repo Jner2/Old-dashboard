@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang='en'>
+<head>
+  <meta charset='utf-8' />
+  <meta name='viewport' content='width=device-width,initial-scale=1' />
+  <title>Settings • RiverLevel</title>
+  <link rel='stylesheet' href='/static/style.css' />
+  <style>
+    :root { --bg:#f0f4f8; --panel:#ffffff; --line:#e2e8f0; --line2:#cbd5e1; --text:#1e293b; --muted:#64748b; --primary:#2563eb; --primary2:#1d4ed8; --danger:#dc2626; --dangerBg:#fef2f2; --dangerBorder:#fecaca; --ok:#16a34a; --okBg:#f0fdf4; --okBorder:#bbf7d0; --warn:#d97706; --warnBg:#fffbeb; --warnBorder:#fde68a; --card-shadow:0 1px 3px rgba(0,0,0,.04), 0 4px 24px rgba(0,0,0,.06); }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Segoe UI',system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); }
+    a { color:var(--primary); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+
+    .topbar { display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; padding:14px 24px; background:#fff; border-bottom:1px solid var(--line); box-shadow:0 1px 4px rgba(0,0,0,.03); position:sticky; top:0; z-index:50; }
+    .brand { display:inline-flex; align-items:center; gap:8px; font-weight:800; font-size:16px; color:var(--primary); letter-spacing:.01em; }
+    .brand-icon { width:28px; height:28px; background:linear-gradient(135deg,#2563eb,#3b82f6); border-radius:8px; display:inline-flex; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(37,99,235,.2); }
+    .brand-icon svg { width:16px; height:16px; fill:none; stroke:#fff; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .nav { display:flex; flex-wrap:wrap; gap:6px; }
+    .nav a { padding:7px 14px; border-radius:8px; font-size:13px; font-weight:600; color:var(--muted); transition:all .15s; }
+    .nav a:hover, .nav a[href='/settings'] { background:var(--primary); color:#fff; text-decoration:none; }
+
+    .container { max-width:1100px; margin:0 auto; padding:20px; }
+    .container.wide { max-width:1380px; }
+    .page-title-row { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:16px; }
+    .page-title-row h1 { font-size:22px; font-weight:700; color:#0f172a; }
+    .page-title-row .muted { font-size:13px; margin-top:2px; }
+
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:20px; box-shadow:var(--card-shadow); }
+    .card-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; }
+    .card-head h2 { font-size:15px; font-weight:700; color:#0f172a; }
+    .card h2 { font-size:15px; font-weight:700; color:#0f172a; margin-bottom:14px; }
+
+    .settings-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start; }
+
+    .badge { display:inline-flex; align-items:center; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:700; letter-spacing:.03em; text-transform:uppercase; border:1px solid var(--line); background:#f8fafc; color:var(--muted); }
+    .badge.ok { border-color:var(--okBorder); background:var(--okBg); color:var(--ok); }
+    .badge.error { border-color:var(--dangerBorder); background:var(--dangerBg); color:var(--danger); }
+    .badge.warning { border-color:var(--warnBorder); background:var(--warnBg); color:var(--warn); }
+    .badge-row { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+
+    label { display:block; margin-top:10px; margin-bottom:5px; color:var(--muted); font-size:13px; font-weight:600; }
+    input, select, textarea { width:100%; padding:9px 12px; border-radius:8px; border:1.5px solid var(--line); background:#f8fafc; color:var(--text); font-size:14px; outline:none; transition:border-color .15s, box-shadow .15s; font-family:inherit; }
+    input:focus, select:focus, textarea:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(37,99,235,.08); background:#fff; }
+    textarea { resize:vertical; line-height:1.5; }
+
+    .btn { background:linear-gradient(135deg,#2563eb,#3b82f6); border:none; color:white; padding:8px 14px; border-radius:8px; cursor:pointer; font-weight:600; font-size:13px; transition:transform .1s, box-shadow .15s; box-shadow:0 1px 4px rgba(37,99,235,.2); }
+    .btn:hover { transform:translateY(-1px); box-shadow:0 3px 12px rgba(37,99,235,.25); }
+    .btn:active { transform:translateY(0); }
+    .btn.secondary { background:#f1f5f9; color:#334155; box-shadow:none; border:1px solid var(--line); }
+    .btn.secondary:hover { background:#e2e8f0; transform:none; }
+    .btn.danger { background:#dc2626; box-shadow:0 1px 4px rgba(220,38,38,.2); }
+    .btn.danger:hover { background:#b91c1c; }
+
+    .muted { color:var(--muted); }
+    .small { font-size:12px; line-height:1.5; }
+
+    .status-list { display:grid; gap:0; }
+    .status-list > div { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid #f1f5f9; }
+    .status-list > div:last-child { border-bottom:none; }
+    .status-list span { font-size:13px; font-weight:400; color:var(--text); }
+    .status-list strong { font-size:13px; font-weight:700; color:#0f172a; }
+    .compact-status > div { padding:7px 0; }
+
+    .metric-value { font-size:28px; font-weight:800; line-height:1.2; color:#0f172a; }
+
+    .inline-row { display:flex; gap:8px; align-items:center; }
+    .inline-row select, .inline-row input { flex:1; }
+    .button-grid-inline { display:flex; gap:8px; flex-wrap:wrap; }
+    .top-gap { margin-top:12px; }
+
+    .settings-actions { display:flex; flex-direction:column; gap:10px; }
+
+    .flash-area { margin-bottom:16px; display:flex; flex-direction:column; gap:8px; }
+    .flash { padding:10px 14px; border-radius:10px; font-size:13px; font-weight:600; }
+    .flash.ok { background:var(--okBg); color:var(--ok); border:1px solid var(--okBorder); }
+    .flash.error { background:var(--dangerBg); color:var(--danger); border:1px solid var(--dangerBorder); }
+
+    .code-box { background:#0f172a; color:#e2e8f0; padding:12px 14px; border-radius:10px; font-size:12px; font-family:'Cascadia Code','Fira Code',monospace; line-height:1.6; overflow-x:auto; white-space:pre-wrap; word-break:break-all; max-height:200px; overflow-y:auto; }
+    .log-box { max-height:300px; }
+
+    .signal-bars { font-size:24px; letter-spacing:4px; color:var(--ok); margin:4px 0 8px; }
+
+    .inbox-box { display:grid; gap:10px; }
+    .sms-card { background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:12px 14px; font-size:13px; line-height:1.6; }
+    .sms-card strong { color:#0f172a; }
+    .sms-body { margin-top:6px; padding-top:6px; border-top:1px solid var(--line); color:var(--text); white-space:pre-wrap; }
+    .empty-box { text-align:center; color:var(--muted); padding:20px; font-size:14px; }
+
+    @media (max-width:768px) {
+      .settings-grid { grid-template-columns:1fr; }
+      .page-title-row { flex-direction:column; align-items:flex-start; }
+      .topbar { padding:12px 16px; }
+    }
+    @media (max-width:600px) {
+      .container { padding:12px; }
+      .card { padding:14px; border-radius:12px; }
+      .topbar { flex-direction:column; align-items:flex-start; gap:8px; padding:10px 14px; }
+      .nav { width:100%; gap:4px; flex-wrap:wrap; }
+      .nav a { padding:6px 10px; font-size:12px; flex:1 1 auto; text-align:center; min-width:0; white-space:nowrap; }
+      .brand { font-size:14px; }
+      .brand-icon { width:24px; height:24px; border-radius:6px; }
+      .brand-icon svg { width:14px; height:14px; }
+      .page-title-row h1 { font-size:18px; }
+      .card-head { flex-direction:column; align-items:flex-start; gap:6px; }
+      input, select, textarea { padding:8px 10px; font-size:16px; }
+      .btn { padding:10px 12px; font-size:13px; width:100%; text-align:center; }
+      .btn.secondary, .btn.danger { width:100%; }
+      .button-grid-inline { flex-direction:column; gap:6px; }
+      .button-grid-inline .btn { flex:none; }
+      .inline-row { flex-direction:column; gap:6px; }
+      .inline-row > * { flex:none; width:100%; }
+      .status-list > div { padding:7px 0; }
+      .status-list span, .status-list strong { font-size:12px; }
+      .badge { font-size:10px; padding:3px 7px; }
+      .badge-row { gap:4px; }
+      .metric-value { font-size:22px; }
+      .signal-bars { font-size:20px; }
+      .code-box { padding:10px; font-size:11px; }
+      .log-box { max-height:200px; }
+      .sms-card { padding:10px; font-size:12px; }
+    }
+  </style>
+</head>
+<body>
+  <header class='topbar'>
+    <div class='brand'><span class='brand-icon'><svg viewBox='0 0 24 24'><path d='M12 2C6.48 2 2 6 2 10c0 5.25 8.33 12.17 9.58 13.19a.64.64 0 0 0 .84 0C13.67 22.17 22 15.25 22 10c0-4-4.48-8-10-8z'/><path d='M7 10c0 1.5.8 3.2 2.2 4.8L12 18l2.8-3.2C16.2 13.2 17 11.5 17 10'/></svg></span>RiverLevel</div>
+    <nav class='nav'>
+      <a href='/dashboard'>Dashboard</a>
+      <a href='/image-processing'>Image Processing</a>
+      <a href='/history'>History</a>
+      <a href='/settings'>Settings</a>
+      <a href='/logout'>Logout</a>
+    </nav>
+  </header>
+  <main class='container wide'>
+    <div class='page-title-row'>
+      <div>
+        <h1>Settings</h1>
+        <p class='muted'>Configure detection thresholds, camera, SMS alerts, and GSM modem.</p>
+      </div>
+    </div>
+
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% if msgs %}
+        <div class='flash-area'>
+          {% for cat, msg in msgs %}
+            <div class='flash {{cat}}'>{{msg}}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <form method='post' class='settings-grid'>
+      <section class='card'>
+        <div class='card-head'>
+          <h2>Thresholds</h2>
+          <span class='badge warning'>Levels</span>
+        </div>
+        <label>Warning level (m)</label><input name='warning_level_m' value='{{settings.warning_level_m}}' required />
+        <label>Critical level (m)</label><input name='critical_level_m' value='{{settings.critical_level_m}}' required />
+        <label>Hysteresis (m)</label><input name='hysteresis_m' value='{{settings.hysteresis_m}}' required />
+        <div class='top-gap'></div>
+        <div class='card-head'>
+          <h2>AI Detection</h2>
+          <span class='badge ok'>Engine</span>
+        </div>
+        <label>Detection interval (seconds)</label><input name='detection_interval_s' value='{{settings.detection_interval_s}}' required />
+        <label>Data save interval (seconds)</label><input name='data_save_interval_s' value='{{settings.data_save_interval_s or 5.0}}' required />
+        <label>Minimum confidence (%)</label><input name='min_confidence_pct' value='{{settings.min_confidence_pct}}' required />
+        <label>Camera 1 detection mode</label>
+        <select name='camera1_detection_mode'>
+          <option value='gauge' {% if settings.camera1_detection_mode == 'gauge' %}selected{% endif %}>Gauge Reading (River Level)</option>
+          <option value='pool' {% if settings.camera1_detection_mode == 'pool' %}selected{% endif %}>Pool Color Marker</option>
+        </select>
+        <label>Camera 2 detection mode</label>
+        <select name='camera2_detection_mode'>
+          <option value='gauge' {% if settings.camera2_detection_mode == 'gauge' %}selected{% endif %}>Gauge Reading (River Level)</option>
+          <option value='pool' {% if settings.camera2_detection_mode == 'pool' %}selected{% endif %}>Pool Color Marker</option>
+        </select>
+        <p class='muted small' style='margin-top:8px;'>Gauge Reading uses the existing river level model. Pool Color Marker uses the trained pool_model TFLite for each camera.</p>
+      </section>
+
+      <section class='card'>
+        <div class='card-head'>
+          <h2>Camera</h2>
+          <span class='badge'>RTSP</span>
+        </div>
+        <label>Camera host / IP</label><input name='camera_ip' value='{{settings.camera_ip}}' required />
+        <label>RTSP port</label><input name='rtsp_port' value='{{settings.rtsp_port}}' required />
+        <label>Username</label><input name='camera_username' value='{{settings.camera_username}}' />
+        <label>Password</label><input name='camera_password' type='password' value='{{settings.camera_password}}' />
+        <label>RTSP main path</label><input name='rtsp_main_path' value='{{settings.rtsp_main_path}}' required />
+        <label>RTSP sub path</label><input name='rtsp_sub_path' value='{{settings.rtsp_sub_path}}' required />
+        <p class='muted small' style='margin-top:8px;'>The sub path is still saved for compatibility, but live AI is currently locked to the main display stream for better ROI alignment and accuracy.</p>
+        <label>ONVIF port</label><input name='onvif_port' value='{{settings.onvif_port}}' required />
+        <label>PTZ speed (0.1 to 1.0)</label><input name='ptz_speed' value='{{settings.ptz_speed}}' required />
+      </section>
+
+      <section class='card'>
+        <div class='card-head'>
+          <h2>SMS / Alert</h2>
+          <span class='badge error'>Alerts</span>
+        </div>
+        <label>Phone number</label><input id='phoneNumber' name='phone_number' value='{{settings.phone_number}}' required />
+        <label>Warning SMS template</label><input name='warning_sms_template' value='{{settings.warning_sms_template}}' required />
+        <label>Critical SMS template</label><input name='critical_sms_template' value='{{settings.critical_sms_template}}' required />
+        <label>WARNING send count (0 = disable)</label><input name='warn_send_count' value='{{settings.warn_send_count}}' required />
+        <label>WARNING interval (seconds)</label><input name='warn_send_interval_s' value='{{settings.warn_send_interval_s}}' required />
+        <label>CRITICAL send count (0 = disable)</label><input name='crit_send_count' value='{{settings.crit_send_count}}' required />
+        <label>CRITICAL interval (seconds)</label><input name='crit_send_interval_s' value='{{settings.crit_send_interval_s}}' required />
+      </section>
+
+      <section class='card'>
+        <div class='card-head'>
+          <h2>GSM Connection Preferences</h2>
+          <span id='gsmAtBadge' class='badge'>Unknown</span>
+        </div>
+        <label>Detected serial ports</label>
+        <div class='inline-row'>
+          <select id='gsmPortSelect'></select>
+          <button class='btn secondary' type='button' onclick='refreshPorts()'>Refresh Ports</button>
+        </div>
+        <label>Preferred/manual port override</label><input id='gsmPreferredPort' name='gsm_preferred_port' value='{{settings.gsm_preferred_port or ""}}' placeholder='/dev/ttyUSB0' />
+        <label>Preferred baud rate</label><input id='gsmBaudRate' name='gsm_baud_rate' value='{{settings.gsm_baud_rate or 9600}}' />
+        <div class='button-grid-inline top-gap'>
+          <button class='btn secondary' type='button' onclick='saveGsmPreference()'>Save GSM Preference</button>
+          <button class='btn' type='button' onclick='connectGsm()'>Connect GSM</button>
+          <button class='btn danger' type='button' onclick='disconnectGsm()'>Disconnect GSM</button>
+          <button class='btn secondary' type='button' onclick='refreshGsmStatus()'>Refresh GSM Status</button>
+        </div>
+        <div class='status-list compact-status top-gap'>
+          <div><strong>Connected:</strong><span id='gsmConnectedText'>Checking…</span></div>
+          <div><strong>Selected Port:</strong><span id='gsmSelectedPort'>-</span></div>
+          <div><strong>Baud:</strong><span id='gsmSelectedBaud'>-</span></div>
+          <div><strong>Connection Test:</strong><span id='gsmConnectionTest'>Not tested</span></div>
+        </div>
+      </section>
+
+      <section class='card settings-actions' style='grid-column:1/-1;'>
+        <button class='btn' type='submit'>Save Settings</button>
+        <p class='muted small'>Live detection updates at the detection interval. History/database rows are saved at the configured data save interval (default 5 seconds).</p>
+        <p class='muted small'>GSM auto-detect starts on app launch and retries every 10 seconds when disconnected. Low-confidence detections are still allowed to send SMS alerts, based on your chosen behavior.</p>
+      </section>
+    </form>
+
+    <div class='settings-grid' style='margin-top:16px;'>
+      <section class='card'>
+        <div class='card-head'>
+          <h2>Signal Strength</h2>
+        </div>
+        <div class='metric-value' id='gsmSignalText'>Unknown</div>
+        <div class='signal-bars' id='gsmSignalBars'>-----</div>
+        <div class='status-list compact-status'>
+          <div><strong>RSSI:</strong><span id='gsmSignalRssi'>-</span></div>
+          <div><strong>dBm:</strong><span id='gsmSignalDbm'>-</span></div>
+        </div>
+        <label>Raw Response</label>
+        <pre id='gsmSignalRaw' class='code-box'>No data</pre>
+      </section>
+
+      <section class='card'>
+        <div class='card-head'>
+          <h2>Network Status</h2>
+        </div>
+        <div class='metric-value' id='gsmNetworkText'>Unknown</div>
+        <div class='badge-row'>
+          <span class='badge' id='gsmRegisteredBadge'>Not Registered</span>
+          <span class='badge' id='gsmRoamingBadge'>Home</span>
+        </div>
+        <div class='status-list compact-status top-gap'>
+          <div><strong>Operator:</strong><span id='gsmOperator'>Unknown</span></div>
+        </div>
+        <label>Raw Response</label>
+        <pre id='gsmNetworkRaw' class='code-box'>No data</pre>
+      </section>
+
+      <section class='card'>
+        <div class='card-head'>
+          <h2>SIM / Modem</h2>
+        </div>
+        <div class='status-list compact-status'>
+          <div><strong>SIM Status:</strong><span id='gsmSimText'>Unknown</span></div>
+          <div><strong>IMEI:</strong><span id='gsmImeiText'>Unknown</span></div>
+          <div><strong>Last Updated:</strong><span id='gsmLastUpdated'>Never</span></div>
+        </div>
+        <label>SIM Raw</label>
+        <pre id='gsmSimRaw' class='code-box'>No data</pre>
+        <label>AT Check Raw</label>
+        <pre id='gsmAtRaw' class='code-box'>No data</pre>
+      </section>
+
+      <section class='card'>
+        <div class='card-head'>
+          <h2>Send Test SMS</h2>
+        </div>
+        <label>Recipient number</label><input id='gsmSmsNumber' placeholder='09XXXXXXXXX or +63XXXXXXXXXX' />
+        <label>Message</label><textarea id='gsmSmsMessage' rows='6' placeholder='Type your SMS message here'></textarea>
+        <div class='button-grid-inline top-gap'>
+          <button class='btn' type='button' onclick='sendTestSms()'>Send Test SMS</button>
+          <button class='btn secondary' type='button' onclick='prefillSmsNumber()'>Use Saved Phone Number</button>
+        </div>
+      </section>
+
+      <section class='card'>
+        <div class='card-head'>
+          <h2>Inbox Controls</h2>
+        </div>
+        <p class='muted small'>These tools are included for GSM testing inside the RiverLevel web GUI.</p>
+        <div class='button-grid-inline top-gap'>
+          <button class='btn' type='button' onclick='loadInbox()'>Read Inbox</button>
+          <button class='btn danger' type='button' onclick='deleteAllSms()'>Delete All SMS</button>
+        </div>
+        <label>Delete single SMS by index</label>
+        <div class='inline-row'>
+          <input id='gsmDeleteIndex' type='number' placeholder='Example: 1' />
+          <button class='btn danger' type='button' onclick='deleteSmsByIndex()'>Delete</button>
+        </div>
+      </section>
+
+      <section class='card'>
+        <div class='card-head'>
+          <h2>Inbox Messages</h2>
+        </div>
+        <div id='gsmInbox' class='inbox-box'>No messages loaded yet.</div>
+      </section>
+
+      <section class='card' style='grid-column:1/-1;'>
+        <div class='card-head'>
+          <h2>GSM Activity Log</h2>
+          <button class='btn secondary' type='button' onclick='clearGsmLogs()'>Clear GSM Log</button>
+        </div>
+        <pre id='gsmLogBox' class='code-box log-box'>Waiting for GSM activity…</pre>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    function escapeHtml(text) {
+      return String(text ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    async function api(url, options = {}) {
+      const finalOptions = {
+        headers: {'Content-Type': 'application/json'},
+        credentials: 'same-origin',
+        ...options,
+      };
+      if (!finalOptions.body) delete finalOptions.headers['Content-Type'];
+      const res = await fetch(url, finalOptions);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok && !data.ok) {
+        throw new Error(data.message || 'Request failed');
+      }
+      return data;
+    }
+
+    function showInlineMessage(message, isError = false) {
+      const area = document.querySelector('.flash-area') || (() => {
+        const el = document.createElement('div');
+        el.className = 'flash-area';
+        document.querySelector('main').insertBefore(el, document.querySelector('form'));
+        return el;
+      })();
+      const box = document.createElement('div');
+      box.className = 'flash ' + (isError ? 'error' : 'ok');
+      box.textContent = message;
+      area.prepend(box);
+      setTimeout(() => box.remove(), 5000);
+    }
+
+    function prefillSmsNumber() {
+      const saved = document.getElementById('phoneNumber').value || '';
+      document.getElementById('gsmSmsNumber').value = saved;
+    }
+
+    function renderLogs(logs) {
+      const box = document.getElementById('gsmLogBox');
+      if (!logs || !logs.length) {
+        box.textContent = 'No GSM activity yet.';
+        return;
+      }
+      box.textContent = logs.map(item => `[${item.time}] ${item.direction}: ${item.content}`).join('\n\n');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderStatus(status) {
+      status = status || {};
+      document.getElementById('gsmConnectedText').textContent = status.connected ? 'Yes' : 'No';
+      document.getElementById('gsmSelectedPort').textContent = status.port || '-';
+      document.getElementById('gsmSelectedBaud').textContent = status.baud || '-';
+      document.getElementById('gsmConnectionTest').textContent = status.connection_test || 'Not tested';
+
+      const atBadge = document.getElementById('gsmAtBadge');
+      atBadge.textContent = status.modem_responsive ? 'AT OK' : 'No AT OK';
+      atBadge.className = 'badge ' + (status.modem_responsive ? 'ok' : 'error');
+
+      document.getElementById('gsmSignalText').textContent = status.signal_text || 'Unknown';
+      document.getElementById('gsmSignalBars').textContent = '▮'.repeat(status.signal_bars || 0) + '▯'.repeat(5 - (status.signal_bars || 0));
+      document.getElementById('gsmSignalRssi').textContent = status.signal_rssi ?? '-';
+      document.getElementById('gsmSignalDbm').textContent = status.signal_dbm ?? '-';
+      document.getElementById('gsmSignalRaw').textContent = status.signal_raw || 'No data';
+
+      document.getElementById('gsmNetworkText').textContent = status.network_text || 'Unknown';
+      const regBadge = document.getElementById('gsmRegisteredBadge');
+      regBadge.textContent = status.network_registered ? 'Registered' : 'Not Registered';
+      regBadge.className = 'badge ' + (status.network_registered ? 'ok' : 'error');
+      const roamBadge = document.getElementById('gsmRoamingBadge');
+      roamBadge.textContent = status.network_roaming ? 'Roaming' : 'Home';
+      roamBadge.className = 'badge ' + (status.network_roaming ? 'warning' : 'ok');
+      document.getElementById('gsmOperator').textContent = status.operator_name || 'Unknown';
+      document.getElementById('gsmNetworkRaw').textContent = status.network_raw || 'No data';
+
+      document.getElementById('gsmSimText').textContent = status.sim_text || 'Unknown';
+      document.getElementById('gsmImeiText').textContent = status.imei || 'Unknown';
+      document.getElementById('gsmLastUpdated').textContent = status.last_updated || 'Never';
+      document.getElementById('gsmSimRaw').textContent = status.sim_raw || 'No data';
+      document.getElementById('gsmAtRaw').textContent = status.at_raw || 'No data';
+    }
+
+    function renderInbox(messages) {
+      const box = document.getElementById('gsmInbox');
+      if (!messages || !messages.length) {
+        box.innerHTML = '<div class="empty-box">No SMS messages found.</div>';
+        return;
+      }
+      box.innerHTML = messages.map(msg => `
+        <div class="sms-card">
+          <div><strong>Index:</strong> ${escapeHtml(msg.index)}</div>
+          <div><strong>Status:</strong> ${escapeHtml(msg.status)}</div>
+          <div><strong>Sender:</strong> ${escapeHtml(msg.sender)}</div>
+          <div><strong>Date:</strong> ${escapeHtml(msg.date)}</div>
+          <div class="sms-body">${escapeHtml(msg.body)}</div>
+        </div>
+      `).join('');
+    }
+
+    async function refreshPorts() {
+      try {
+        const data = await api('/gsm/ports');
+        const select = document.getElementById('gsmPortSelect');
+        select.innerHTML = '';
+        const first = document.createElement('option');
+        first.value = '';
+        first.textContent = data.auto_detect ? `Auto-detect (${data.auto_detect})` : 'Auto-detect';
+        select.appendChild(first);
+        (data.ports || []).forEach(port => {
+          const opt = document.createElement('option');
+          opt.value = port.device;
+          opt.textContent = `${port.device} — ${port.description || 'Serial device'}`;
+          select.appendChild(opt);
+        });
+      } catch (err) {
+        showInlineMessage(err.message || 'Failed to refresh ports', true);
+      }
+    }
+
+    async function refreshGsmStatus() {
+      try {
+        const data = await api('/gsm/status');
+        renderStatus(data.status);
+        renderLogs(data.logs);
+      } catch (err) {
+        showInlineMessage(err.message || 'Failed to refresh GSM status', true);
+      }
+    }
+
+    async function saveGsmPreference() {
+      try {
+        const port = document.getElementById('gsmPreferredPort').value.trim();
+        const baud = parseInt(document.getElementById('gsmBaudRate').value || '9600', 10);
+        const data = await api('/gsm/preferences', {
+          method: 'POST',
+          body: JSON.stringify({port, baud})
+        });
+        showInlineMessage(data.message || 'GSM preference saved');
+      } catch (err) {
+        showInlineMessage(err.message || 'Failed to save GSM preference', true);
+      }
+    }
+
+    async function connectGsm() {
+      try {
+        const selectValue = document.getElementById('gsmPortSelect').value.trim();
+        const manualValue = document.getElementById('gsmPreferredPort').value.trim();
+        const port = manualValue || selectValue;
+        const baud = parseInt(document.getElementById('gsmBaudRate').value || '9600', 10);
+        const data = await api('/gsm/connect', {
+          method: 'POST',
+          body: JSON.stringify({port, baud, save_preference: true})
+        });
+        if (!manualValue && port) document.getElementById('gsmPreferredPort').value = port;
+        renderStatus(data.status);
+        renderLogs(data.logs);
+        showInlineMessage(data.message || 'GSM connect requested', !data.ok);
+      } catch (err) {
+        showInlineMessage(err.message || 'Failed to connect GSM', true);
+      }
+    }
+
+    async function disconnectGsm() {
+      try {
+        const data = await api('/gsm/disconnect', {method: 'POST', body: JSON.stringify({})});
+        renderStatus(data.status);
+        renderLogs(data.logs);
+        showInlineMessage(data.message || 'GSM disconnected', !data.ok);
+      } catch (err) {
+        showInlineMessage(err.message || 'Failed to disconnect GSM', true);
+      }
+    }
+
+    async function sendTestSms() {
+      try {
+        const number = document.getElementById('gsmSmsNumber').value;
+        const message = document.getElementById('gsmSmsMessage').value;
+        const data = await api('/gsm/sms/send', {
+          method: 'POST',
+          body: JSON.stringify({number, message})
+        });
+        renderLogs(data.logs);
+        showInlineMessage(data.message || (data.ok ? 'SMS sent' : 'SMS send failed'), !data.ok);
+      } catch (err) {
+        showInlineMessage(err.message || 'Failed to send SMS', true);
+      }
+    }
+
+    async function loadInbox() {
+      try {
+        const data = await api('/gsm/sms/inbox');
+        renderInbox(data.messages || []);
+        renderLogs(data.logs);
+        if (!data.ok) showInlineMessage(data.message || 'Failed to read inbox', true);
+      } catch (err) {
+        showInlineMessage(err.message || 'Failed to load inbox', true);
+      }
+    }
+
+    async function deleteSmsByIndex() {
+      try {
+        const index = document.getElementById('gsmDeleteIndex').value;
+        const data = await api('/gsm/sms/delete', {
+          method: 'POST',
+          body: JSON.stringify({index})
+        });
+        renderLogs(data.logs);
+        showInlineMessage(data.message || (data.ok ? 'SMS deleted' : 'Delete failed'), !data.ok);
+        if (data.ok) loadInbox();
+      } catch (err) {
+        showInlineMessage(err.message || 'Failed to delete SMS', true);
+      }
+    }
+
+    async function deleteAllSms() {
+      try {
+        const data = await api('/gsm/sms/delete', {
+          method: 'POST',
+          body: JSON.stringify({delete_all: true})
+        });
+        renderLogs(data.logs);
+        showInlineMessage(data.message || (data.ok ? 'All SMS deleted' : 'Delete all failed'), !data.ok);
+        if (data.ok) renderInbox([]);
+      } catch (err) {
+        showInlineMessage(err.message || 'Failed to delete all SMS', true);
+      }
+    }
+
+    async function clearGsmLogs() {
+      try {
+        const data = await api('/gsm/logs/clear', {method: 'POST', body: JSON.stringify({})});
+        renderLogs(data.logs);
+        showInlineMessage(data.message || 'GSM logs cleared');
+      } catch (err) {
+        showInlineMessage(err.message || 'Failed to clear GSM logs', true);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      prefillSmsNumber();
+      await refreshPorts();
+      await refreshGsmStatus();
+      setInterval(refreshGsmStatus, 3000);
+    });
+  </script>
+</body>
+</html>
